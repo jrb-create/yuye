@@ -135,11 +135,29 @@ function setOriginalText(node, value, lang = "zh-CN") {
   node.lang = lang;
 }
 
+function setWorkTitle(node, work) {
+  setOriginalText(node, work.title, work.lang);
+  if (!isText(work.officialUrl)) return;
+
+  let url;
+  try {
+    url = new URL(work.officialUrl);
+  } catch {
+    return;
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return;
+  const link = document.createElement("a");
+  link.href = url.href;
+  link.className = "work-link";
+  link.textContent = work.title;
+  node.replaceChildren(link);
+}
+
 function showCurrent({ categories, current }) {
   const cards = current.map((work) => {
     const card = ui.currentTemplate.content.cloneNode(true);
     card.querySelector(".current-category").textContent = categories.get(work.category);
-    setOriginalText(card.querySelector(".current-work-title"), work.title, work.lang);
+    setWorkTitle(card.querySelector(".current-work-title"), work);
 
     if (work.note !== undefined) {
       const note = card.querySelector(".current-note");
@@ -174,7 +192,7 @@ async function showFeature({ current, categories }) {
       continue;
     }
 
-    setOriginalText(ui.featureTitle, work.title, work.lang);
+    setWorkTitle(ui.featureTitle, work);
     ui.featureCategory.textContent = categories.get(work.category);
     ui.introImage.hidden = true;
     ui.featureStage.hidden = false;
@@ -199,7 +217,7 @@ function makeRecord(entry, categories, isPast) {
   }
 
   record.querySelector(".record-category").textContent = metadata.join(" · ");
-  setOriginalText(record.querySelector(".record-title"), entry.title, entry.lang);
+  setWorkTitle(record.querySelector(".record-title"), entry);
   const note = record.querySelector(".record-note");
   setOriginalText(note, entry.note ?? "", entry.lang);
   note.hidden = entry.note === undefined;
