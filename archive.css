@@ -261,7 +261,30 @@ html:lang(ja) .intro-title { font-size: clamp(2.5rem, 4.6vw, 4.1rem); }
   align-items: baseline;
   column-gap: 0.65em;
 }
-.book-shop { white-space: nowrap; }
+.book-shop {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.book-shop::before {
+  content: "";
+  align-self: center;
+  width: 0.4375rem;
+  height: 0.75rem;
+  margin-inline-end: 0.0625rem;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+}
+.book-shop-name {
+  font: 400 0.8125rem/1.5 var(--serif);
+  letter-spacing: 0.02em;
+}
+.book-shop small {
+  color: var(--muted);
+  font: 400 0.75rem/1.4 var(--sans);
+}
 .rakuten-cover { display: grid; flex: none; place-items: center; }
 .rakuten-cover > a { display: block; width: max-content; }
 .rakuten-cover img { max-width: none; }

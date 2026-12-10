@@ -180,7 +180,7 @@ async function showRakutenCover(image, work, credit) {
   const host = document.createElement("span");
   host.className = "rakuten-cover";
   host.setAttribute("role", "group");
-  host.setAttribute("aria-label", work.title + " · " + copy.rakutenCredit);
+  host.setAttribute("aria-label", work.title);
   const lettering = bookLettering(work);
   host.append(lettering);
   image.replaceWith(host);
@@ -189,8 +189,19 @@ async function showRakutenCover(image, work, credit) {
   if (!options.length || !host.isConnected) return;
   const shop = document.createElement("span");
   shop.className = "book-shop";
-  shop.textContent = copy.rakutenCredit;
+  const name = document.createElement("span");
+  name.className = "book-shop-name";
+  setOriginalText(name, "楽天ブックス", "ja");
+  const disclosure = document.createElement("small");
+  disclosure.textContent = copy.rakutenDisclosure;
+  shop.append(name, " ", disclosure);
   let active;
+
+  function showLettering() {
+    host.replaceChildren(lettering);
+    host.setAttribute("aria-label", work.title);
+    shop.remove();
+  }
 
   function fit(width, height) {
     // Each official image has a two-pixel margin on every side.
@@ -198,18 +209,17 @@ async function showRakutenCover(image, work, credit) {
       && Number(item.dataset.height) + 4 <= height);
     if (option === active) return;
     active = option;
-    shop.remove();
-    host.replaceChildren(lettering);
-    if (!option) return;
+    if (!option) {
+      showLettering();
+      return;
+    }
     const link = option.content.firstElementChild.cloneNode(true);
     const art = link.querySelector("img");
     art.addEventListener("error", () => {
-      if (link.parentNode === host) {
-        host.replaceChildren(lettering);
-        shop.remove();
-      }
+      if (link.parentNode === host) showLettering();
     }, { once: true });
     host.replaceChildren(link);
+    host.setAttribute("aria-label", work.title + " · " + copy.rakutenCredit);
     credit.append(shop);
   }
 
