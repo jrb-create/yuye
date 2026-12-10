@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fdfcf9">
+    <meta name="description" content="本、映画、ドラマ、アニメ、漫画、ゲーム。いま楽しんでいる作品と、あとに残った感想をつづる個人のカルチャーノート。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="余页｜カルチャーノート">
+    <meta property="og:description" content="時がたっても、ふと思い出す物語へ。本や映画、漫画、ゲームなどの記録と短い感想。">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:locale:alternate" content="zh_CN">
+    <link rel="canonical" href="https://jrb-create.github.io/yuye/ja/">
+    <meta property="og:url" content="https://jrb-create.github.io/yuye/ja/">
+    <meta property="og:image" content="https://jrb-create.github.io/yuye/assets/reading-room.webp">
+    <meta property="og:image:type" content="image/webp">
+    <meta property="og:image:width" content="1320">
+    <meta property="og:image:height" content="880">
+    <meta property="og:image:alt" content="開いた本とフィルム">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>余页｜カルチャーノート</title>
+    <link rel="alternate" hreflang="zh-CN" href="../">
+    <link rel="alternate" hreflang="ja" href="./">
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+    <link rel="stylesheet" href="../archive.css?v=3">
+    <script src="../ui-text.js?v=2" defer></script>
+    <script src="../archive.js?v=3" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">本文へ移動</a>
+
+    <header class="masthead page-width">
+      <div class="masthead-name">
+        <h1 class="wordmark" lang="zh-CN"><a href="./">余页</a></h1>
+        <p class="masthead-subtitle">カルチャーノート</p>
+      </div>
+      <div class="masthead-tools">
+        <nav aria-label="ページ内ナビゲーション">
+          <a href="#timeline">年表</a>
+          <a href="#annual">年間集計</a>
+        </nav>
+        <details class="language" id="language">
+          <summary aria-label="表示言語、現在は日本語">日本語</summary>
+          <ul class="language-options" aria-label="表示言語">
+            <li><a href="../" lang="zh-CN" hreflang="zh-CN">简体中文</a></li>
+            <li><span lang="ja" aria-current="true">日本語</span></li>
+          </ul>
+        </details>
+      </div>
+    </header>
+
+    <main class="page-width" id="main" tabindex="-1">
+      <section class="opening" id="current" aria-labelledby="current-title">
+        <div class="intro-heading">
+          <p class="intro-title" id="site-title"><span>暮らしの</span><span>もう一面<em>。</em></span></p>
+          <p class="intro-subtitle"><span>時がたっても、</span><span>ふと思い出す物語へ。</span></p>
+        </div>
+        <figure class="intro-frame">
+          <div class="feature-plate">
+            <img class="intro-image" id="intro-image" width="1320" height="880" alt="" hidden>
+            <div class="feature-stage" id="feature-stage" hidden>
+              <img class="feature-cover" id="feature-cover" decoding="async" alt="">
+            </div>
+            <noscript><img class="intro-image" src="../assets/reading-room.webp" width="1320" height="880" alt=""></noscript>
+          </div>
+          <figcaption class="feature-caption" id="feature-caption" hidden>
+            <span class="feature-title" id="feature-title"></span>
+            <span id="feature-category"></span>
+          </figcaption>
+        </figure>
+        <div class="current-shelf">
+          <h2 id="current-title">いま楽しんでいる作品</h2>
+          <ul class="current-list" id="current-list" role="list" hidden></ul>
+          <p class="current-empty" id="current-empty" hidden>現在、進行中の作品はありません。</p>
+        </div>
+      </section>
+
+      <div class="archive-layout">
+        <section class="archive" id="timeline" aria-labelledby="timeline-title">
+          <div class="section-heading">
+            <h2 id="timeline-title">年表</h2>
+            <div class="archive-periods" id="archive-periods" hidden>
+              <label class="year-picker" for="year">
+                <span class="visually-hidden">年を選ぶ</span>
+                <select id="year"></select>
+              </label>
+              <button class="past-button" type="button" id="past-button" aria-pressed="false" aria-controls="records">過去の記録</button>
+            </div>
+          </div>
+
+          <div class="filters" id="categories" role="group" aria-label="ジャンルで絞り込む" hidden></div>
+          <p class="visually-hidden" id="result-count" role="status"></p>
+          <p class="archive-message" id="archive-message" role="status" hidden></p>
+          <noscript><p class="archive-message">記録を見るには JavaScript を有効にしてください。</p></noscript>
+          <ol class="timeline" id="records" aria-label="新しい順の記録" hidden></ol>
+        </section>
+
+        <section class="annual" id="annual" aria-labelledby="annual-title">
+          <div class="annual-heading">
+            <h2 id="annual-title">年間集計</h2>
+            <p class="annual-year" id="annual-year"></p>
+          </div>
+          <p class="annual-total" id="annual-total" hidden>
+            <strong id="total-value"></strong>
+            <span>件の記録</span>
+          </p>
+          <dl class="annual-breakdown" id="annual-breakdown" hidden></dl>
+          <p class="annual-unavailable" id="annual-unavailable" hidden>現在、集計を表示できません。</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer page-width">
+      <details class="archive-about">
+        <summary><span lang="zh-CN">余页</span>について</summary>
+        <p><span id="archive-origin"></span>個人のカルチャーノートです。</p>
+        <p id="sample-notice" hidden>掲載している作品と記録はすべて架空のサンプルです。</p>
+      </details>
+      <a href="#top">ページの先頭へ</a>
+    </footer>
+
+    <template id="current-template">
+      <li class="current-work">
+        <img class="current-cover" width="40" height="60" decoding="async" alt="" hidden>
+        <div class="current-copy">
+          <p class="current-category"></p>
+          <h3 class="current-work-title"></h3>
+          <p class="current-note" hidden></p>
+        </div>
+      </li>
+    </template>
+
+    <template id="record-template">
+      <li class="record">
+        <article class="record-body">
+          <img class="record-cover" width="80" height="120" loading="lazy" decoding="async" alt="" hidden>
+          <div class="record-copy">
+            <div class="record-meta">
+              <time class="record-date"></time>
+              <span class="record-category"></span>
+            </div>
+            <h3 class="record-title"></h3>
+            <p class="record-note"></p>
+            <p class="record-rating" hidden>
+              <span class="visually-hidden">評価 </span><strong></strong><span> / 5</span>
+            </p>
+          </div>
+        </article>
+      </li>
+    </template>
+  </body>
+</html>

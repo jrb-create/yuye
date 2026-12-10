@@ -1,0 +1,25 @@
+{
+  "categories": {
+    "book": "书籍",
+    "film": "电影",
+    "series": "剧集与动画",
+    "manga": "漫画",
+    "game": "游戏"
+  },
+  "current": [
+    {
+      "title": "安倍晋三　回顧録",
+      "category": "book",
+      "note": "刚开始",
+      "cover": "assets/reading-room.webp"
+    },
+    {
+      "title": "Grand Theft Auto VI",
+      "category": "game",
+      "note": "第三章",
+      "cover": "assets/covers/gta6.jpg"
+    }
+  ],
+  "entries": [],
+  "past": []
+}

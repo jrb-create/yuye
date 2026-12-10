@@ -1,0 +1,81 @@
+"use strict";
+
+const archiveLocales = {
+  "zh-CN": {
+    categoryNames: {},
+    all: "全部",
+    chooseYear: "选年份",
+    year: value => `${value} 年`,
+    origin: year => `，始于 ${year} 年`,
+    count: count => `显示 ${count} 条`,
+    recentList: "按日期倒序排列的记录",
+    pastList: "过去的作品",
+    empty(past, category) {
+      const period = past ? "过去" : "这一年";
+      return category ? `该类别在${period}还没有记录。` : `${period}还没有记录。`;
+    },
+    entry: index => `第 ${index} 条归档记录`,
+    current: index => `第 ${index} 条进行中作品`,
+    past: index => `第 ${index} 条过去的作品`,
+    error: {
+      categories: "请检查 categories 的类别定义。",
+      categoryName: "类别需要有效的英文键名和显示名称。",
+      entries: "entries 应为记录列表。",
+      current: "current 应为进行中的作品列表。",
+      past: "past 应为过去的作品列表。",
+      work: "的类别或作品名有误。",
+      note: "的备注应为非空文字。",
+      lang: "的 lang 应为语言代码。",
+      example: "的 example 应为 true 或 false。",
+      cover: "的封面路径有误。",
+      coverRoot: "的封面应放在 assets 目录内。",
+      rating: "的评分应为 0 到 5 之间的数字。",
+      entry: "的日期或短评有误。",
+      date: "的日期有误。",
+      when: "的时间说明应为非空文字。",
+      file: "请用本地 HTTP 预览打开档案。启动命令见项目中的 README.md。",
+      data: "请确认 data/archive.json 可以访问。",
+      json: "请检查 data/archive.json 的引号、括号及逗号。",
+      load: detail => `档案读取失败。${detail}`,
+    },
+  },
+  ja: {
+    categoryNames: { book: "本", film: "映画", series: "ドラマ・アニメ", manga: "漫画", game: "ゲーム" },
+    all: "すべて",
+    chooseYear: "年を選ぶ",
+    year: value => `${value}年`,
+    origin: year => `${year}年に始めた`,
+    count: count => `${count}件を表示`,
+    recentList: "新しい順の記録",
+    pastList: "過去の作品",
+    empty(past, category, year) {
+      const period = past ? "過去" : `${year}年`;
+      const genre = category ? `「${category}」の` : "";
+      return `${period}の${genre}記録はまだありません。`;
+    },
+    entry: index => `記録の${index}件目`,
+    current: index => `進行中の作品の${index}件目`,
+    past: index => `過去の作品の${index}件目`,
+    error: {
+      categories: "categories のジャンル設定を確認してください。",
+      categoryName: "ジャンルには有効な英字のキーと表示名が必要です。",
+      entries: "entries は記録の配列で指定してください。",
+      current: "current は進行中の作品の配列で指定してください。",
+      past: "past は過去の作品の配列で指定してください。",
+      work: "のジャンルまたは作品名を確認してください。",
+      note: "のメモには空でない文字列を指定してください。",
+      lang: "の lang には言語コードを指定してください。",
+      example: "の example には true または false を指定してください。",
+      cover: "の画像のパスを確認してください。",
+      coverRoot: "の画像は assets フォルダー内に置いてください。",
+      rating: "の評価は 0 から 5 の数値で指定してください。",
+      entry: "の日付または感想を確認してください。",
+      date: "の日付を確認してください。",
+      when: "の時期には空でない文字列を指定してください。",
+      file: "ローカルサーバーで開いてください。起動方法は README.md にあります。",
+      data: "data/archive.json を読み込めるか確認してください。",
+      json: "data/archive.json の書式を確認してください。",
+      load: detail => `記録を読み込めませんでした。${detail}`,
+    },
+  },
+};
