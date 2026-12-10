@@ -34,6 +34,7 @@ const copy = archiveLocales[locale];
 const scoreFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 const spokenDate = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
 const archiveStartYear = "2026";
+const googleBookRequests = new Map();
 
 function isText(value) {
   return typeof value === "string" && value.trim().length > 0;
@@ -53,6 +54,9 @@ function readWork(work, label, categories) {
   if (work.lang !== undefined && !isText(work.lang)) throw new Error(label + copy.error.lang);
   if (work.example !== undefined && typeof work.example !== "boolean") {
     throw new Error(label + copy.error.example);
+  }
+  if (work.googleBooksIsbn !== undefined && !/^[0-9]{13}$/.test(work.googleBooksIsbn)) {
+    throw new Error(label + copy.error.cover);
   }
   if (work.cover === undefined) return work;
   if (!isText(work.cover)) throw new Error(label + copy.error.cover);
@@ -120,13 +124,74 @@ function readArchive(data) {
   };
 }
 
-function setCover(image, source) {
-  if (!source) {
+// All placements of the same edition share one Google Books Dynamic Links lookup.
+function googleBookInfo(isbn) {
+  if (googleBookRequests.has(isbn)) return googleBookRequests.get(isbn);
+  const request = new Promise((resolve) => {
+    const key = "ISBN:" + isbn;
+    const callback = "yuyeBookInfo" + isbn;
+    const script = document.createElement("script");
+    let info = null;
+    window[callback] = (books) => { info = books?.[key]; };
+    script.onload = script.onerror = () => {
+      delete window[callback];
+      script.remove();
+      resolve(info);
+    };
+    const query = new URLSearchParams({ bibkeys: key, jscmd: "viewapi", callback });
+    script.src = "https://books.google.co.jp/books?" + query;
+    document.head.append(script);
+  });
+  googleBookRequests.set(isbn, request);
+  return request;
+}
+
+async function showBookCover(image, work, credit) {
+  const link = document.createElement("a");
+  link.className = image.className + " book-cover-link";
+  link.href = "https://books.google.co.jp/books?vid=ISBN" + work.googleBooksIsbn;
+  link.setAttribute("aria-label", work.title + " · Google Books");
+  const lettering = document.createElement("span");
+  lettering.className = "book-cover-lettering";
+  setOriginalText(lettering, work.title, work.lang);
+  image.replaceWith(link);
+  image.className = "book-thumbnail";
+  image.hidden = true;
+  link.append(lettering, image);
+
+  const info = await googleBookInfo(work.googleBooksIsbn);
+  const googleBooksUrl = /^https:\/\/books\.google\.(?:com|co\.jp)\/books[/?]/;
+  if (!googleBooksUrl.test(info?.thumbnail_url) || !googleBooksUrl.test(info?.info_url)) return;
+  image.loading = "eager";
+  image.src = info.thumbnail_url;
+  try {
+    await image.decode();
+  } catch {
+    return;
+  }
+  link.href = info.info_url;
+  lettering.remove();
+  image.hidden = false;
+  if (credit) {
+    const badge = new Image(62, 30);
+    badge.className = "book-credit";
+    badge.alt = "Powered by Google";
+    badge.src = "https://books.google.com/googlebooks/images/poweredby.png";
+    credit.append(badge);
+  }
+}
+
+function setCover(image, work, credit) {
+  if (!work.cover && work.googleBooksIsbn) {
+    showBookCover(image, work, credit);
+    return;
+  }
+  if (!work.cover) {
     image.remove();
     return;
   }
   image.addEventListener("error", () => image.remove(), { once: true });
-  image.src = source;
+  image.src = work.cover;
   image.hidden = false;
 }
 
@@ -156,7 +221,8 @@ function setWorkTitle(node, work) {
 function showCurrent({ categories, current }) {
   const cards = current.map((work) => {
     const card = ui.currentTemplate.content.cloneNode(true);
-    card.querySelector(".current-category").textContent = categories.get(work.category);
+    const category = card.querySelector(".current-category");
+    category.textContent = categories.get(work.category);
     setWorkTitle(card.querySelector(".current-work-title"), work);
 
     if (work.note !== undefined) {
@@ -165,7 +231,7 @@ function showCurrent({ categories, current }) {
       note.hidden = false;
     }
 
-    setCover(card.querySelector(".current-cover"), work.cover);
+    setCover(card.querySelector(".current-cover"), work, category);
     return card;
   });
 
@@ -180,16 +246,21 @@ function showStillLife() {
 }
 
 async function showFeature({ current, categories }) {
-  const candidates = current.filter((work) => work.cover);
+  const candidates = current.filter((work) => work.cover || work.googleBooksIsbn);
 
   while (candidates.length > 0) {
     const index = Math.floor(Math.random() * candidates.length);
     const [work] = candidates.splice(index, 1);
-    ui.featureCover.src = work.cover;
-    try {
-      await ui.featureCover.decode();
-    } catch {
-      continue;
+    if (work.cover) {
+      ui.featureCover.src = work.cover;
+      try {
+        await ui.featureCover.decode();
+      } catch {
+        continue;
+      }
+    } else {
+      // The opening section already credits this thumbnail in the current list.
+      showBookCover(ui.featureCover, work);
     }
 
     setWorkTitle(ui.featureTitle, work);
@@ -216,7 +287,8 @@ function makeRecord(entry, categories, isPast) {
     date.setAttribute("aria-label", spokenDate.format(new Date(entry.date + "T00:00:00Z")));
   }
 
-  record.querySelector(".record-category").textContent = metadata.join(" · ");
+  const category = record.querySelector(".record-category");
+  category.textContent = metadata.join(" · ");
   setWorkTitle(record.querySelector(".record-title"), entry);
   const note = record.querySelector(".record-note");
   setOriginalText(note, entry.note ?? "", entry.lang);
@@ -228,7 +300,7 @@ function makeRecord(entry, categories, isPast) {
     rating.hidden = false;
   }
 
-  setCover(record.querySelector(".record-cover"), entry.cover);
+  setCover(record.querySelector(".record-cover"), entry, category);
   return record;
 }
 
