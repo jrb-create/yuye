@@ -254,7 +254,7 @@ html:lang(ja) .intro-title { font-size: clamp(2.5rem, 4.6vw, 4.1rem); }
 }
 .record-cover .book-cover-lettering { font-size: 0.95rem; }
 .feature-cover .book-cover-lettering { font-size: 1.45rem; }
-.book-credit { display: inline-block; width: 62px; height: 30px; margin-inline-start: 0.5em; vertical-align: middle; }
+.book-credit { display: inline-block; width: 50px; height: auto; margin-inline-start: 0.5em; vertical-align: middle; }
 
 .intro-frame {
   grid-area: plate;
