@@ -35,6 +35,7 @@ const scoreFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 const spokenDate = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
 const archiveStartYear = "2026";
 const googleBookRequests = new Map();
+const rakutenEditions = new Map();
 
 function isText(value) {
   return typeof value === "string" && value.trim().length > 0;
@@ -55,7 +56,8 @@ function readWork(work, label, categories) {
   if (work.example !== undefined && typeof work.example !== "boolean") {
     throw new Error(label + copy.error.example);
   }
-  if (work.googleBooksIsbn !== undefined && !/^[0-9]{13}$/.test(work.googleBooksIsbn)) {
+  const isbns = [work.googleBooksIsbn, work.rakutenBooksIsbn];
+  if (isbns.some(isbn => isbn !== undefined && (typeof isbn !== "string" || !/^[0-9]{13}$/.test(isbn)))) {
     throw new Error(label + copy.error.cover);
   }
   if (work.cover === undefined) return work;
@@ -146,14 +148,86 @@ function googleBookInfo(isbn) {
   return request;
 }
 
+function bookLettering(work) {
+  const lettering = document.createElement("span");
+  lettering.className = "book-cover-lettering";
+  setOriginalText(lettering, work.title, work.lang);
+  return lettering;
+}
+
+function rakutenTemplates(isbn) {
+  if (!rakutenEditions.has(isbn)) {
+    const url = new URL("rakuten-books/" + isbn + ".html", assetRoot);
+    const request = fetch(url).then(async response => {
+      if (!response.ok) return [];
+      // Only an edition file shipped with this site can supply these original snippets.
+      const sheet = document.createElement("template");
+      sheet.innerHTML = await response.text();
+      return Array.from(sheet.content.querySelectorAll("template[data-width][data-height]"))
+        .filter(option => {
+          const link = option.content.firstElementChild;
+          return link?.matches('a[href^="https://hb.afl.rakuten.co.jp/"]')
+            && link.firstElementChild?.matches('img[src^="https://hbb.afl.rakuten.co.jp/"]');
+        });
+    }).catch(() => []);
+    rakutenEditions.set(isbn, request);
+  }
+  return rakutenEditions.get(isbn);
+}
+
+async function showRakutenCover(image, work, credit) {
+  const featured = image === ui.featureCover;
+  const host = document.createElement("span");
+  host.className = "rakuten-cover";
+  host.setAttribute("role", "group");
+  host.setAttribute("aria-label", work.title + " · " + copy.rakutenCredit);
+  const lettering = bookLettering(work);
+  host.append(lettering);
+  image.replaceWith(host);
+
+  const options = await rakutenTemplates(work.rakutenBooksIsbn);
+  if (!options.length || !host.isConnected) return;
+  const shop = document.createElement("span");
+  shop.className = "book-shop";
+  shop.textContent = copy.rakutenCredit;
+  let active;
+
+  function fit(width, height) {
+    // Each official image has a two-pixel margin on every side.
+    const option = options.find(item => Number(item.dataset.width) + 4 <= width
+      && Number(item.dataset.height) + 4 <= height);
+    if (option === active) return;
+    active = option;
+    shop.remove();
+    host.replaceChildren(lettering);
+    if (!option) return;
+    const link = option.content.firstElementChild.cloneNode(true);
+    const art = link.querySelector("img");
+    art.addEventListener("error", () => {
+      if (link.parentNode === host) {
+        host.replaceChildren(lettering);
+        shop.remove();
+      }
+    }, { once: true });
+    host.replaceChildren(link);
+    credit.append(shop);
+  }
+
+  if (featured) {
+    new ResizeObserver(([entry]) => fit(entry.contentRect.width, entry.contentRect.height))
+      .observe(ui.featureStage);
+  } else {
+    const edge = image.classList.contains("record-cover") ? 132 : 68;
+    fit(edge, edge);
+  }
+}
+
 async function showBookCover(image, work, credit) {
   const link = document.createElement("a");
   link.className = image.className + " book-cover-link";
   link.href = "https://books.google.co.jp/books?vid=ISBN" + work.googleBooksIsbn;
   link.setAttribute("aria-label", work.title + " · Google Books");
-  const lettering = document.createElement("span");
-  lettering.className = "book-cover-lettering";
-  setOriginalText(lettering, work.title, work.lang);
+  const lettering = bookLettering(work);
   image.replaceWith(link);
   image.className = "book-thumbnail";
   image.hidden = true;
@@ -182,6 +256,10 @@ async function showBookCover(image, work, credit) {
 }
 
 function setCover(image, work, credit) {
+  if (work.rakutenBooksIsbn) {
+    showRakutenCover(image, work, credit);
+    return;
+  }
   if (!work.cover && work.googleBooksIsbn) {
     showBookCover(image, work, credit);
     return;
@@ -246,12 +324,14 @@ function showStillLife() {
 }
 
 async function showFeature({ current, categories }) {
-  const candidates = current.filter((work) => work.cover || work.googleBooksIsbn);
+  const candidates = current.filter((work) => work.cover || work.googleBooksIsbn || work.rakutenBooksIsbn);
 
   while (candidates.length > 0) {
     const index = Math.floor(Math.random() * candidates.length);
     const [work] = candidates.splice(index, 1);
-    if (work.cover) {
+    if (work.rakutenBooksIsbn) {
+      showRakutenCover(ui.featureCover, work, ui.featureCategory);
+    } else if (work.cover) {
       ui.featureCover.src = work.cover;
       try {
         await ui.featureCover.decode();

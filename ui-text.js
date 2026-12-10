@@ -4,6 +4,7 @@ const archiveLocales = {
   "zh-CN": {
     categoryNames: {},
     all: "全部",
+    rakutenCredit: "楽天ブックス（推广）",
     chooseYear: "选年份",
     year: value => `${value} 年`,
     origin: year => `，始于 ${year} 年`,
@@ -42,6 +43,7 @@ const archiveLocales = {
   ja: {
     categoryNames: { book: "本", film: "映画", series: "ドラマ・アニメ", manga: "漫画", game: "ゲーム" },
     all: "すべて",
+    rakutenCredit: "楽天ブックス（広告）",
     chooseYear: "年を選ぶ",
     year: value => `${value}年`,
     origin: year => `${year}年に始めた`,

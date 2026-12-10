@@ -255,6 +255,22 @@ html:lang(ja) .intro-title { font-size: clamp(2.5rem, 4.6vw, 4.1rem); }
 .record-cover .book-cover-lettering { font-size: 0.95rem; }
 .feature-cover .book-cover-lettering { font-size: 1.45rem; }
 .book-credit { display: inline-block; width: 50px; height: auto; margin-inline-start: 0.5em; vertical-align: middle; }
+.current-category:has(.book-shop), .record-category:has(.book-shop), #feature-category:has(.book-shop) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.65em;
+}
+.book-shop { white-space: nowrap; }
+.rakuten-cover { display: grid; flex: none; place-items: center; }
+.rakuten-cover > a { display: block; width: max-content; }
+.rakuten-cover img { max-width: none; }
+.rakuten-cover > .book-cover-lettering { background: var(--wash); padding: 0.45em; }
+.current-work > .rakuten-cover { min-width: 3rem; min-height: 68px; }
+.current-list:has(.rakuten-cover) .current-cover { width: 3rem; height: 68px; background: transparent; }
+.record-body > .rakuten-cover { min-width: 5rem; }
+.feature-stage > .rakuten-cover { width: 100%; height: 100%; }
+.feature-stage > .rakuten-cover > .book-cover-lettering { font-size: 1.45rem; }
 
 .intro-frame {
   grid-area: plate;
@@ -425,8 +441,10 @@ html:lang(ja) .intro-title { font-size: clamp(2.5rem, 4.6vw, 4.1rem); }
   .intro-title { flex-direction: column; font-size: clamp(2.25rem, 10.5vw, 3.55rem); line-height: 1.13; }
   html:lang(ja) .intro-title { font-size: clamp(1.8rem, 8.7vw, 3.25rem); }
   .intro-frame { justify-self: end; max-width: 11.5rem; padding: 0; }
+  .opening:has(.feature-stage > .rakuten-cover) { grid-template-columns: minmax(0, 1fr) min(49%, 11.5rem); }
   .intro-frame::before { display: none; }
   .feature-plate { aspect-ratio: 2 / 3; background: var(--wash); }
+  .feature-plate:has(.rakuten-cover) { background: transparent; }
   .feature-cover { box-shadow: none; }
   .feature-caption { display: block; padding: 0; margin-top: 0.45rem; border: 0; }
   .feature-title { display: block; font-size: 0.9375rem; }
